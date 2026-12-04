@@ -1,0 +1,96 @@
+:root,
+[data-theme="dark-ops"] {
+  --bg-0: #04080f;
+  --bg-1: #07111e;
+  --panel-bg: rgba(7, 16, 30, 0.78);
+  --panel-header: rgba(11, 25, 45, 0.9);
+  --panel-border: rgba(0, 229, 255, 0.34);
+  --panel-border-active: rgba(0, 229, 255, 0.85);
+  --accent: #00e5ff;
+  --accent-2: #ffb300;
+  --accent-dim: rgba(0, 229, 255, 0.16);
+  --danger: #ff3b5c;
+  --ok: #29f09c;
+  --text: #d7f3ff;
+  --text-dim: #79a7c2;
+  --glow: rgba(0, 229, 255, 0.35);
+  --grid-line: rgba(0, 229, 255, 0.055);
+  --scanline-alpha: 0.075;
+  --code-kw: #00e5ff;
+  --code-fn: #7fe7ff;
+  --code-str: #ffb300;
+  --code-num: #5dfca9;
+  --code-cm: #547a94;
+}
+
+[data-theme="matrix"] {
+  --bg-0: #020603;
+  --bg-1: #051108;
+  --panel-bg: rgba(4, 15, 7, 0.8);
+  --panel-header: rgba(8, 26, 12, 0.92);
+  --panel-border: rgba(0, 255, 102, 0.34);
+  --panel-border-active: rgba(0, 255, 102, 0.88);
+  --accent: #00ff66;
+  --accent-2: #9dff4d;
+  --accent-dim: rgba(0, 255, 102, 0.16);
+  --danger: #ff4757;
+  --ok: #6bff9f;
+  --text: #d8ffe4;
+  --text-dim: #5fb07a;
+  --glow: rgba(0, 255, 102, 0.35);
+  --grid-line: rgba(0, 255, 102, 0.055);
+  --scanline-alpha: 0.09;
+  --code-kw: #00ff66;
+  --code-fn: #9dff4d;
+  --code-str: #d4ff70;
+  --code-num: #42f59b;
+  --code-cm: #3b7d50;
+}
+
+[data-theme="aerospace"] {
+  --bg-0: #060d18;
+  --bg-1: #0b182c;
+  --panel-bg: rgba(11, 24, 44, 0.78);
+  --panel-header: rgba(17, 36, 63, 0.9);
+  --panel-border: rgba(110, 203, 255, 0.34);
+  --panel-border-active: rgba(110, 203, 255, 0.88);
+  --accent: #6ecbff;
+  --accent-2: #ff8c2b;
+  --accent-dim: rgba(110, 203, 255, 0.16);
+  --danger: #ff5268;
+  --ok: #5be8b0;
+  --text: #eaf4ff;
+  --text-dim: #8bb0d4;
+  --glow: rgba(110, 203, 255, 0.3);
+  --grid-line: rgba(110, 203, 255, 0.05);
+  --scanline-alpha: 0.04;
+  --code-kw: #6ecbff;
+  --code-fn: #cbe8ff;
+  --code-str: #ff8c2b;
+  --code-num: #5be8b0;
+  --code-cm: #6180a3;
+}
+
+[data-theme="red-alert"] {
+  --bg-0: #0c0306;
+  --bg-1: #1a060c;
+  --panel-bg: rgba(24, 6, 12, 0.82);
+  --panel-header: rgba(40, 10, 18, 0.92);
+  --panel-border: rgba(255, 42, 74, 0.38);
+  --panel-border-active: rgba(255, 42, 74, 0.92);
+  --accent: #ff2a4a;
+  --accent-2: #ff8800;
+  --accent-dim: rgba(255, 42, 74, 0.18);
+  --danger: #ff2a4a;
+  --ok: #ffb84d;
+  --text: #ffe4e8;
+  --text-dim: #c47482;
+  --glow: rgba(255, 42, 74, 0.38);
+  --grid-line: rgba(255, 42, 74, 0.06);
+  --scanline-alpha: 0.085;
+  --code-kw: #ff2a4a;
+  --code-fn: #ff8800;
+  --code-str: #ffd066;
+  --code-num: #ff6b8b;
+  --code-cm: #8f4855;
+}

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#0a1c2e"/>
+      <stop offset="100%" stop-color="#04080f"/>
+    </radialGradient>
+    <filter id="glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <rect x="24" y="24" width="464" height="464" rx="76" fill="none" stroke="#00e5ff" stroke-opacity="0.24" stroke-width="3"/>
+  <g filter="url(#glow)" fill="none" stroke="#00e5ff" stroke-linecap="round">
+    <circle cx="256" cy="256" r="144" stroke-width="5"/>
+    <ellipse cx="256" cy="256" rx="74" ry="144" stroke-width="3" stroke-opacity="0.75"/>
+    <ellipse cx="256" cy="256" rx="144" ry="54" stroke-width="3" stroke-opacity="0.75"/>
+    <line x1="256" y1="74" x2="256" y2="438" stroke-width="2.5" stroke-opacity="0.5"/>
+    <line x1="74" y1="256" x2="438" y2="256" stroke-width="2.5" stroke-opacity="0.5"/>
+    <circle cx="256" cy="256" r="176" stroke="#ffb300" stroke-width="3" stroke-dasharray="18 14" stroke-opacity="0.8"/>
+    <path d="M96 144 L96 96 L144 96 M368 96 L416 96 L416 144 M96 368 L96 416 L144 416 M368 416 L416 416 L416 368" stroke="#00e5ff" stroke-width="5"/>
+  </g>
+  <circle cx="312" cy="214" r="10" fill="#ffb300"/>
+  <circle cx="312" cy="214" r="22" fill="none" stroke="#ffb300" stroke-width="2.5"/>
+</svg>

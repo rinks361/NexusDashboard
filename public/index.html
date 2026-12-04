@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark-ops">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NEXUS OS" />
+  <meta name="theme-color" content="#04080f" />
+  <title>NEXUS // OS — Tactical Cyber Telemetry</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon.svg" />
+  <link rel="stylesheet" href="./src/styles/themes.css" />
+  <link rel="stylesheet" href="./src/styles/main.css" />
+</head>
+<body>
+  <canvas id="globe-canvas" aria-label="Interactive 3D Wireframe Globe"></canvas>
+
+  <div id="bg-grid-overlay" aria-hidden="true"></div>
+  <div id="scanline-overlay" aria-hidden="true"></div>
+  <div id="breach-vignette" aria-hidden="true"></div>
+
+  <main id="window-layer" aria-label="Floating Telemetry Windows"></main>
+
+  <header id="hud-top">
+    <div class="hud-group hud-left">
+      <div class="brand-badge">
+        <span class="pulse-dot"></span>
+        <span class="brand-title">NEXUS // OS</span>
+        <span class="brand-sub">v4.8</span>
+      </div>
+      <div class="hud-divider hide-sm"></div>
+      <div class="hud-clock hide-sm">
+        <span class="hud-label">UTC</span>
+        <span id="utc-clock" class="hud-val">00:00:00</span>
+        <span class="hud-label">MET</span>
+        <span id="met-clock" class="hud-val">00:00:00</span>
+      </div>
+    </div>
+
+    <div class="hud-group hud-center hide-md">
+      <span class="ticker-tag">OP_STREAM</span>
+      <span id="op-ticker" class="ticker-text">ORBITAL MESH SYNCHRONIZED // 18 HUBS ONLINE</span>
+    </div>
+
+    <div class="hud-group hud-right">
+      <div class="mini-telemetry hide-lg" aria-hidden="true">
+        <span>CPU <strong id="stat-cpu">42%</strong></span>
+        <span>MEM <strong id="stat-mem">61%</strong></span>
+        <span>NET <strong id="stat-net">8.4G</strong></span>
+      </div>
+
+      <div class="hud-pill-group" role="group" aria-label="Autonomous Director Mode">
+        <button class="hud-btn active" data-director="auto" title="Autonomous mode">AUTO</button>
+        <button class="hud-btn" data-director="hyper" title="High-frequency autonomous mode">HYPER</button>
+        <button class="hud-btn" data-director="manual" title="Manual control only">MAN</button>
+      </div>
+
+      <div class="hud-pill-group" role="group" aria-label="Visual Theme">
+        <button class="hud-btn active" data-theme-btn="dark-ops" title="Dark Ops Cyan/Amber">OPS</button>
+        <button class="hud-btn" data-theme-btn="matrix" title="Matrix Phosphor Green">MTX</button>
+        <button class="hud-btn" data-theme-btn="aerospace" title="Aerospace Mission Control">AERO</button>
+        <button class="hud-btn" data-theme-btn="red-alert" title="Red Alert Tactical">ALRT</button>
+      </div>
+
+      <button id="btn-sfx" class="hud-btn" aria-pressed="false" title="Toggle synthesized UI audio">SFX: OFF</button>
+      <button id="btn-connect" class="hud-btn accent-btn" title="Connect iPad Pro over Wi-Fi">IPAD</button>
+      <button id="btn-zen" class="hud-btn" aria-pressed="false" title="Toggle Zen Mode (hide dock)">ZEN</button>
+    </div>
+  </header>
+
+  <div id="hud-banner" class="hidden" role="status" aria-live="polite">
+    <span class="banner-tag" id="banner-tag">SYS // EVENT</span>
+    <span class="banner-title" id="banner-title">LINK ESTABLISHED</span>
+    <span class="banner-sub" id="banner-sub">QUANTUM CHANNEL LOCKED</span>
+  </div>
+
+  <nav id="hud-dock" aria-label="Tactical Command Macros">
+    <div class="dock-inner">
+      <button class="macro-btn" id="macro-trace" title="Launch multi-hop global trace (Alt+T)">
+        <span class="macro-k">01</span>
+        <span class="macro-label">TRACE</span>
+      </button>
+      <button class="macro-btn" id="macro-satlock" title="Dramatic zoom lock on global hub (Alt+L)">
+        <span class="macro-k">02</span>
+        <span class="macro-label">SAT LOCK</span>
+      </button>
+      <button class="macro-btn" id="macro-decrypt" title="Open live cipher decryption (Alt+D)">
+        <span class="macro-k">03</span>
+        <span class="macro-label">DECRYPT</span>
+      </button>
+      <button class="macro-btn" id="macro-surge" title="Boost network and telemetry activity">
+        <span class="macro-k">04</span>
+        <span class="macro-label">SURGE</span>
+      </button>
+      <button class="macro-btn danger" id="macro-breach" title="Trigger firewall breach alert (Alt+B)">
+        <span class="macro-k">05</span>
+        <span class="macro-label">BREACH</span>
+      </button>
+      <button class="macro-btn" id="macro-prompt" title="Summon interactive technobabble request (Alt+P)">
+        <span class="macro-k">06</span>
+        <span class="macro-label">PROMPT</span>
+      </button>
+
+      <div class="dock-sep"></div>
+
+      <div class="spawn-wrap">
+        <button class="macro-btn" id="macro-spawn-toggle" aria-expanded="false" title="Spawn a floating window">
+          <span class="macro-k">+</span>
+          <span class="macro-label">WINDOW</span>
+        </button>
+      </div>
+
+      <button class="macro-btn" id="macro-layout" title="Arrange open windows around globe">
+        <span class="macro-k">GRID</span>
+        <span class="macro-label">LAYOUT</span>
+      </button>
+      <button class="macro-btn" id="macro-shuffle" title="Shuffle all open screens (Alt+R)">
+        <span class="macro-k">RND</span>
+        <span class="macro-label">SHUFFLE</span>
+      </button>
+      <button class="macro-btn" id="macro-type" title="Tap rapidly for fake hacker code burst">
+        <span class="macro-k">KEY</span>
+        <span class="macro-label">TYPE</span>
+      </button>
+      <button class="macro-btn" id="macro-reset" title="Reset globe to orbital overview (Esc)">
+        <span class="macro-k">ORB</span>
+        <span class="macro-label">RESET</span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="spawn-menu" class="spawn-menu hidden" role="menu"></div>
+  <div id="popup-layer" aria-live="polite"></div>
+  <div id="overlay-root"></div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

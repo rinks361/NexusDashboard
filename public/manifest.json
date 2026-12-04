@@ -1,0 +1,19 @@
+{
+  "name": "NEXUS // OS",
+  "short_name": "NEXUS OS",
+  "description": "Interactive cyber-ops holographic telemetry and 3D wireframe globe simulator",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#04080f",
+  "theme_color": "#04080f",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
