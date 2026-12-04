@@ -81,6 +81,7 @@ export class GlobeEngine {
     this.dragState = null;
     this.pinchPrevDist = null;
     this.lastEmptyTapTime = 0;
+    this.inputActive = true;
 
     this.stars = Array.from({ length: 85 }, () => ({
       x: Math.random(),
@@ -235,6 +236,7 @@ export class GlobeEngine {
 
   bindEvents() {
     this.onPointerDown = (e) => {
+      if (!this.inputActive) return;
       this.canvas.setPointerCapture(e.pointerId);
       this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       this.onEvent('user:interact', { source: 'globe' });
@@ -256,6 +258,7 @@ export class GlobeEngine {
     };
 
     this.onPointerMove = (e) => {
+      if (!this.inputActive && !this.pointers.has(e.pointerId)) return;
       if (!this.pointers.has(e.pointerId)) {
         // Hover detection on desktop
         this.hoveredHubId = this.findNearestHub(e.clientX, e.clientY, 26)?.id || null;
@@ -326,6 +329,7 @@ export class GlobeEngine {
     };
 
     this.onWheel = (e) => {
+      if (!this.inputActive) return;
       e.preventDefault();
       this.onEvent('user:interact', { source: 'globe-wheel' });
       const factor = e.deltaY < 0 ? 1.12 : 0.89;

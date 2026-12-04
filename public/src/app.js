@@ -1,7 +1,7 @@
 import { randomHub, randomTraceRoute } from './data/worldMap.js';
 import { ThemeManager } from './engine/themeManager.js';
 import { SoundEngine } from './engine/sound.js';
-import { GlobeEngine } from './engine/globeCanvas.js';
+import { BackdropEngine } from './engine/backdropEngine.js';
 import { WindowManager } from './engine/windowManager.js';
 import { OverlayManager } from './engine/overlays.js';
 import { PromptPopupManager } from './engine/promptPopups.js';
@@ -40,6 +40,14 @@ function bootstrap() {
   const statCpuEl = document.getElementById('stat-cpu');
   const statMemEl = document.getElementById('stat-mem');
   const statNetEl = document.getElementById('stat-net');
+  const aiWaveCanvas = document.getElementById('ai-wave-canvas');
+  const aiWaveCtx = aiWaveCanvas.getContext('2d');
+  const aiMoodEl = document.getElementById('ai-mood-tag');
+  const bgSceneBtn = document.getElementById('btn-bg-scene');
+  const seqBarEl = document.getElementById('scene-progress-bar');
+  const seqTitleEl = document.getElementById('seq-title');
+  const seqFillEl = document.getElementById('seq-fill');
+  const seqTimerEl = document.getElementById('seq-timer');
 
   const overlays = new OverlayManager(
     overlayRoot,
@@ -55,10 +63,13 @@ function bootstrap() {
   let windowManager;
   let director;
   let promptPopups;
+  let currentMood = 'NOMINAL';
+  let moodTimer = 0;
 
-  const globe = new GlobeEngine(globeCanvas, (eventName, payload) => {
+  const backdrop = new BackdropEngine(globeCanvas, (eventName, payload) => {
     handleGlobalEvent(eventName, payload);
   });
+  const globe = backdrop.globe;
 
   windowManager = new WindowManager(windowLayer, WINDOW_REGISTRY, (eventName, payload) => {
     handleGlobalEvent(eventName, payload);
@@ -70,7 +81,7 @@ function bootstrap() {
   });
 
   director = new Director({
-    globe,
+    backdrop,
     windowManager,
     overlays,
     promptPopups,
@@ -79,6 +90,20 @@ function bootstrap() {
       tickerEl.textContent = msg;
     },
   });
+
+  function setSystemExpression(mood = 'NOMINAL', message = null, durationSec = 5.5) {
+    currentMood = mood;
+    moodTimer = mood === 'NOMINAL' ? 0 : durationSec;
+    aiMoodEl.textContent = mood;
+    aiMoodEl.className = `mood-${mood.toLowerCase()}`;
+    if (message) tickerEl.textContent = message;
+  }
+
+  function syncBackdropUi() {
+    const active = backdrop.getActiveScene();
+    bgSceneBtn.textContent = `BG: ${active.label}`;
+    bgSceneBtn.classList.toggle('active', active.id !== 'globe');
+  }
 
   function handleGlobalEvent(eventName, payload) {
     if (eventName === 'user:interact') {
@@ -89,11 +114,24 @@ function bootstrap() {
     windowManager.notifyAll(eventName, payload);
 
     if (eventName === 'globe:target-locked' && payload?.hub) {
-      tickerEl.textContent = `TARGET LOCKED // ${payload.hub.code} (${payload.hub.name})`;
+      setSystemExpression('ENGAGED', `TARGET LOCKED // ${payload.hub.code} (${payload.hub.name})`, 4.5);
       overlays.showBanner('TARGET ACQUIRED', `${payload.hub.code} // ${payload.hub.ip}`, 'accent', 3200);
+    } else if (eventName === 'backdrop:changed') {
+      syncBackdropUi();
+    } else if (eventName === 'backdrop:sequence-ended') {
+      syncBackdropUi();
+      if (payload?.completed) {
+        setSystemExpression('NOMINAL', 'SEQUENCE COMPLETE // PLANET VIEW RESTORED');
+        overlays.showBanner('SEQUENCE COMPLETE', 'RETURNING TO ORBITAL PLANET VIEW', 'ok', 2600);
+      }
+    } else if (eventName === 'bio:verified' && payload?.identity) {
+      setSystemExpression('ENGAGED', `CLEARANCE VERIFIED // ${payload.identity.rank} (${payload.matchPct}%)`, 4.0);
+    } else if (eventName === 'packet:inspect' && payload?.pkt) {
+      setSystemExpression('ANALYZING', `DPI FRAME #${payload.pkt.id} // ${payload.pkt.proto.name} ${payload.pkt.suite}`, 3.5);
     } else if (eventName === 'logs:trigger-trace') {
       triggerGlobalTrace();
     } else if (eventName === 'hex:sector-unlocked') {
+      setSystemExpression('ENGAGED', 'HEX MEMORY SECTOR UNLOCKED', 3.5);
       overlays.showBanner('SECTOR DECRYPTED', 'HEX MEMORY BLOCK VERIFIED', 'ok', 2800);
     }
   }
@@ -137,17 +175,34 @@ function bootstrap() {
 
   function triggerSurge() {
     director.recordUserActivity();
-    globe.triggerSurge(5.5);
+    backdrop.triggerSurge(5.5);
     windowManager.notifyAll('surge:start', {});
     overlays.showBanner('NETWORK SURGE', 'ROUTING BANDWIDTH +220% // ALL CHANNELS', 'ok', 3000);
-    tickerEl.textContent = 'HIGH-THROUGHPUT SURGE // MULTI-VECTOR BURST';
+    setSystemExpression('OVERDRIVE', 'HIGH-THROUGHPUT SURGE // MULTI-VECTOR BURST', 5.0);
     SoundEngine.targetLock();
   }
 
   function executeTechnobabbleEffect(action, scenario) {
     director.recordUserActivity();
     const effect = action?.effect || '';
-    tickerEl.textContent = `${scenario?.code || 'REQ'} // ${action.responseText}`;
+    const mood = action?.mood || 'ENGAGED';
+    const expr = action?.expression || `${scenario?.code || 'REQ'} // ${action.responseText}`;
+    setSystemExpression(mood, expr, action?.durationSec || 6.0);
+
+    // Stream matching lines into any open Code Terminal
+    if (Array.isArray(action?.terminalLines) && action.terminalLines.length > 0) {
+      const terminals = windowManager.getWindowsByType('codeTerminal');
+      terminals.forEach((t) => t?.instance?.pushSystemLines?.(action.terminalLines));
+    }
+
+    // Trigger temporary full-screen background spectacle if configured
+    if (action?.bgScene && action.bgScene !== 'globe') {
+      backdrop.playTemporaryScene(action.bgScene, {
+        durationSec: action.durationSec || 6.5,
+        title: action.seqTitle || action.label,
+        subtitle: action.responseText,
+      });
+    }
 
     if (effect === 'trace') {
       triggerGlobalTrace();
@@ -205,6 +260,20 @@ function bootstrap() {
       SoundEngine.uiTap();
       tickerEl.textContent = `VISUAL PROFILE -> ${t.name}`;
     });
+  });
+
+  bgSceneBtn.addEventListener('click', () => {
+    director.recordUserActivity();
+    const next = backdrop.cycleScene();
+    SoundEngine.uiTap();
+    setSystemExpression('ENGAGED', `BACKDROP -> ${next.title}`, 3.5);
+  });
+
+  document.getElementById('btn-return-globe').addEventListener('click', () => {
+    director.recordUserActivity();
+    backdrop.returnToPlanet(false);
+    SoundEngine.uiTap();
+    setSystemExpression('NOMINAL', 'ORBITAL PLANET VIEW RESTORED');
   });
 
   const sfxBtn = document.getElementById('btn-sfx');
@@ -266,6 +335,7 @@ function bootstrap() {
 
   document.getElementById('macro-reset').addEventListener('click', () => {
     director.recordUserActivity();
+    backdrop.returnToPlanet(false);
     globe.resetView();
     SoundEngine.uiTap();
   });
@@ -329,6 +399,8 @@ function bootstrap() {
         overlays.closeModal();
       } else if (promptPopups.isOpen()) {
         promptPopups.dismiss();
+      } else if (backdrop.activeSceneId !== 'globe') {
+        backdrop.returnToPlanet(false);
       } else {
         globe.resetView();
       }
@@ -345,7 +417,10 @@ function bootstrap() {
       else if (k === 'l') triggerSatLock();
       else if (k === 'd') triggerDecrypt();
       else if (k === 'b') overlays.triggerBreachEffect();
-      else if (k === 'p') {
+      else if (k === 'g') {
+        const next = backdrop.cycleScene();
+        setSystemExpression('ENGAGED', `BACKDROP -> ${next.title}`, 3.5);
+      } else if (k === 'p') {
         const scenario = promptPopups.showPrompt();
         if (scenario) tickerEl.textContent = `OPERATOR PROMPT // ${scenario.code}`;
       } else if (k === 'r') {
@@ -410,7 +485,7 @@ function bootstrap() {
 
   // ---------------- RESIZE & MAIN LOOP ----------------
   window.addEventListener('resize', () => {
-    globe.resize();
+    backdrop.resize();
     windowManager.handleViewportResize();
   });
 
@@ -418,17 +493,57 @@ function bootstrap() {
   let missionSeconds = 0;
   let hudStatTimer = 0;
 
+  function renderAiWave(nowSec) {
+    const theme = ThemeManager.getTheme();
+    const w = aiWaveCanvas.width;
+    const h = aiWaveCanvas.height;
+    aiWaveCtx.clearRect(0, 0, w, h);
+
+    const speed = currentMood === 'OVERDRIVE' ? 14 : currentMood === 'DEFENSE' ? 11 : currentMood === 'NOMINAL' ? 5 : 8;
+    const amp = currentMood === 'NOMINAL' ? 4.5 : 7.2;
+    aiWaveCtx.strokeStyle =
+      currentMood === 'DEFENSE' ? theme.danger : currentMood === 'OVERDRIVE' ? theme.accent2 : theme.accent;
+    aiWaveCtx.lineWidth = 1.5;
+    aiWaveCtx.beginPath();
+    for (let x = 0; x <= w; x += 2) {
+      const nx = x / w;
+      const env = Math.sin(nx * Math.PI);
+      const y = h * 0.5 + Math.sin(nx * 14 - nowSec * speed) * amp * env;
+      if (x === 0) aiWaveCtx.moveTo(x, y);
+      else aiWaveCtx.lineTo(x, y);
+    }
+    aiWaveCtx.stroke();
+  }
+
   function frame(now) {
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
     lastTime = now;
     missionSeconds += dt;
     hudStatTimer += dt;
 
-    globe.update(dt);
-    globe.render();
+    if (moodTimer > 0) {
+      moodTimer -= dt;
+      if (moodTimer <= 0 && currentMood !== 'NOMINAL') {
+        setSystemExpression('NOMINAL');
+      }
+    }
+
+    backdrop.update(dt);
+    backdrop.render();
     windowManager.tick(dt);
     promptPopups.update(dt);
     director.update(dt);
+    renderAiWave(missionSeconds);
+
+    const seq = backdrop.getTempSequenceState();
+    if (seq) {
+      seqBarEl.classList.remove('hidden');
+      seqTitleEl.textContent = seq.title;
+      seqFillEl.style.width = `${Math.round(seq.progress * 100)}%`;
+      seqTimerEl.textContent = `${seq.remainingSec.toFixed(1)}s`;
+    } else {
+      seqBarEl.classList.add('hidden');
+    }
 
     if (hudStatTimer >= 0.45) {
       hudStatTimer = 0;

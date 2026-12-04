@@ -126,7 +126,7 @@ export class PromptPopupManager {
 
     state.exitTimeout = setTimeout(() => {
       this.dismiss();
-    }, 950);
+    }, 280);
   }
 
   dismiss(immediate = false) {

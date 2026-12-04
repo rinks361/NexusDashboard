@@ -220,6 +220,14 @@ export function createCodeTerminalWindow(container, api) {
     injectTypingBurst(chars = 5) {
       advanceChars(chars);
     },
+    pushSystemLines(lines = []) {
+      currentLineEl = null;
+      lines.forEach((line, idx) => {
+        setTimeout(() => {
+          appendFullLine(line);
+        }, idx * 80);
+      });
+    },
     executeCommand,
     update(dt) {
       autoTimer += dt;

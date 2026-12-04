@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nexus-os-v2';
+const CACHE_NAME = 'nexus-os-v3';
 
 const CORE_ASSETS = [
   './',
@@ -12,6 +12,7 @@ const CORE_ASSETS = [
   './src/data/proceduralCode.js',
   './src/data/technobabble.js',
   './src/data/worldMap.js',
+  './src/engine/backdropEngine.js',
   './src/engine/director.js',
   './src/engine/globeCanvas.js',
   './src/engine/overlays.js',
@@ -20,10 +21,12 @@ const CORE_ASSETS = [
   './src/engine/themeManager.js',
   './src/engine/windowManager.js',
   './src/windows/analyticsGraphs.js',
+  './src/windows/bioAuth.js',
   './src/windows/codeTerminal.js',
   './src/windows/hexMemory.js',
   './src/windows/networkTopology.js',
   './src/windows/orbitalTelemetry.js',
+  './src/windows/packetInspector.js',
   './src/windows/radarSweep.js',
   './src/windows/registry.js',
   './src/windows/signalWaterfall.js',

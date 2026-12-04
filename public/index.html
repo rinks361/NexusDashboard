@@ -44,7 +44,10 @@
     </div>
 
     <div class="hud-group hud-center hide-md">
-      <span class="ticker-tag">OP_STREAM</span>
+      <div class="ai-core-capsule" title="Live System Expression">
+        <canvas id="ai-wave-canvas" width="46" height="18"></canvas>
+        <span id="ai-mood-tag" class="mood-nominal">NOMINAL</span>
+      </div>
       <span id="op-ticker" class="ticker-text">ORBITAL MESH SYNCHRONIZED // 18 HUBS ONLINE</span>
     </div>
 
@@ -68,6 +71,7 @@
         <button class="hud-btn" data-theme-btn="red-alert" title="Red Alert Tactical">ALRT</button>
       </div>
 
+      <button id="btn-bg-scene" class="hud-btn" title="Cycle Full-Screen Backdrop (Alt+G)">BG: GLOBE</button>
       <button id="btn-sfx" class="hud-btn" aria-pressed="false" title="Toggle synthesized UI audio">SFX: OFF</button>
       <button id="btn-connect" class="hud-btn accent-btn" title="Connect iPad Pro over Wi-Fi">IPAD</button>
       <button id="btn-zen" class="hud-btn" aria-pressed="false" title="Toggle Zen Mode (hide dock)">ZEN</button>
@@ -78,6 +82,14 @@
     <span class="banner-tag" id="banner-tag">SYS // EVENT</span>
     <span class="banner-title" id="banner-title">LINK ESTABLISHED</span>
     <span class="banner-sub" id="banner-sub">QUANTUM CHANNEL LOCKED</span>
+  </div>
+
+  <div id="scene-progress-bar" class="hidden" role="status">
+    <span class="seq-badge">ACTIVE SEQ</span>
+    <span id="seq-title" class="seq-title">PHOTONIC ALIGNMENT</span>
+    <div class="seq-track"><div id="seq-fill" class="seq-fill"></div></div>
+    <span id="seq-timer" class="seq-timer">6.0s</span>
+    <button id="btn-return-globe" class="win-chip warn" type="button">RETURN TO GLOBE</button>
   </div>
 
   <nav id="hud-dock" aria-label="Tactical Command Macros">

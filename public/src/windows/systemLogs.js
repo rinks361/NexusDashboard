@@ -76,6 +76,10 @@ export function createSystemLogsWindow(container, api) {
       } else if (eventName === 'popup:resolved' && payload?.scenario) {
         const label = payload.action ? payload.action.label : 'AUTO-POLICY';
         pushLog('info', `[${payload.scenario.code}]`, `${label} -> ${payload.scenario.title}`);
+      } else if (eventName === 'backdrop:changed' && payload?.scene) {
+        pushLog('info', '[SCENE]', `Switched backdrop -> ${payload.scene.title}`);
+      } else if (eventName === 'bio:verified' && payload?.identity) {
+        pushLog('ok', '[BIO_AUTH]', `${payload.identity.rank} verified (${payload.matchPct}%)`);
       }
     },
     update(dt) {

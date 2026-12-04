@@ -41,8 +41,8 @@ If your work/guest Wi-Fi blocks local device-to-device connections, you can host
   - **DECRYPT**: Launches an interactive live cipher decryption overlay.
   - **SURGE**: Boosts telemetry bandwidth, waves, and orbital velocity.
   - **BREACH**: Triggers a tactical red-alert perimeter pulse and firewall containment sequence.
-  - **PROMPT (`Alt+P`)**: Summons an interactive technobabble operator request popup with real action buttons.
-  - **+ WINDOW**: Spawn any of the 11 interactive modules (`Code Stream`, `Schematic Architecture`, `Analytics Data Lab`, `Orbital Telemetry`, `RF Waterfall`, `Telemetry Graphs`, `Network Topology`, `3D Vector Scan` with Terrain/Orbital/Lattice/Torus, `Hex Memory`, `Free-Vector Polar Radar`, `System Logs`) or click **RANDOMIZE WORKSPACE**.
+  - **PROMPT (`Alt+P`)**: Summons an interactive technobabble operator request popup whose action buttons launch matching full-screen background spectacles (`MATRIX`, `NEURAL`, `TUNNEL`, `LIDAR`, `SHIELD`), stream execution logs, and smoothly return to the 3D Globe when complete.
+  - **+ WINDOW**: Spawn any of the 13 interactive modules (`Code Stream`, `Schematic Architecture`, `Analytics Data Lab`, `Orbital Telemetry`, `RF Waterfall`, `Biometric Iris Scan`, `Deep Packet Inspector`, `Telemetry Graphs`, `Network Topology`, `3D Vector Scan`, `Hex Memory`, `Free-Vector Polar Radar`, `System Logs`) or click **RANDOMIZE WORKSPACE**. Covered unpinned windows automatically swoop closed to prevent messy overlap.
   - **LAYOUT**: Smoothly swoop and glide open windows between Perimeter and Cascade formations.
   - **SHUFFLE (`Alt+R`)**: One-tap workspace shuffle that swoops in a brand-new set of randomized screens.
-- **Top HUD**: Switch **Director Mode** (`AUTO`, `HYPER`, `MAN`), **Themes** (`OPS`, `MTX`, `AERO`, `ALRT`), **SFX** (synthesized Web Audio effects, muted by default), **IPAD** (view LAN URLs anytime), and **ZEN** (hide bottom dock).
+- **Top HUD**: Switch **Director Mode** (`AUTO`, `HYPER`, `MAN`), **Themes** (`OPS`, `MTX`, `AERO`, `ALRT`), **Background Scene (`BG`, `Alt+G`)** across 6 interactive full-viewport backgrounds, **AI Expression Waveform**, **SFX** (synthesized Web Audio effects, muted by default), **IPAD**, and **ZEN**.

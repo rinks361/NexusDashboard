@@ -9,12 +9,14 @@ import { createSystemDiagramWindow } from './systemDiagram.js';
 import { createAnalyticsGraphsWindow } from './analyticsGraphs.js';
 import { createOrbitalTelemetryWindow } from './orbitalTelemetry.js';
 import { createSignalWaterfallWindow } from './signalWaterfall.js';
+import { createBioAuthWindow } from './bioAuth.js';
+import { createPacketInspectorWindow } from './packetInspector.js';
 
 export const WINDOW_REGISTRY = {
   codeTerminal: {
     type: 'codeTerminal',
     title: 'KERNEL // CODE_STREAM',
-    shortDesc: 'Live syntax code & CLI shell',
+    shortDesc: 'Infinite procedural code & CLI',
     create: createCodeTerminalWindow,
   },
   systemDiagram: {
@@ -41,6 +43,18 @@ export const WINDOW_REGISTRY = {
     shortDesc: 'RF spectrogram & 64-QAM plot',
     create: createSignalWaterfallWindow,
   },
+  bioAuth: {
+    type: 'bioAuth',
+    title: 'AUTH // BIO_SCAN',
+    shortDesc: 'Retinal iris & clearance scan',
+    create: createBioAuthWindow,
+  },
+  packetInspector: {
+    type: 'packetInspector',
+    title: 'PKT_SNIFF // DPI_13',
+    shortDesc: 'Live packet capture & dissector',
+    create: createPacketInspectorWindow,
+  },
   telemetryGraphs: {
     type: 'telemetryGraphs',
     title: 'TELEMETRY // VEC_OSC',
@@ -56,7 +70,7 @@ export const WINDOW_REGISTRY = {
   wireframe3d: {
     type: 'wireframe3d',
     title: 'GEO_SCAN // 3D_VECTOR',
-    shortDesc: '3D terrain, orbital & lattice',
+    shortDesc: 'Terrain, orbital, lattice & torus',
     create: createWireframe3dWindow,
   },
   hexMemory: {
@@ -68,7 +82,7 @@ export const WINDOW_REGISTRY = {
   radarSweep: {
     type: 'radarSweep',
     title: 'RADAR // POLAR_SCAN',
-    shortDesc: 'Polar sweep & target lock',
+    shortDesc: 'Free-vector radar & target lock',
     create: createRadarSweepWindow,
   },
   systemLogs: {

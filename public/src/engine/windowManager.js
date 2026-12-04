@@ -57,29 +57,62 @@ export class WindowManager {
     return slots[slotIndex % slots.length];
   }
 
-  pickFreeSlot() {
-    const maxSlots = window.innerWidth >= 960 ? 6 : 3;
-    const occupied = [...this.windows.values()].map((win) => ({
-      x: win.rect.x,
-      y: win.rect.y,
-    }));
+  computeOverlapRatio(a, b) {
+    const ix = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x));
+    const iy = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+    const inter = ix * iy;
+    if (inter <= 0) return 0;
+    const minArea = Math.max(1, Math.min(a.w * a.h, b.w * b.h));
+    return inter / minArea;
+  }
 
+  pickFreeSlot() {
+    const isWide = window.innerWidth >= 960;
+    const maxSlots = isWide ? 4 : 2;
+    const openWins = [...this.windows.values()].filter((w) => !w.closing);
+
+    // 1. Prefer an unobstructed slot with near-zero overlap
     for (let i = 0; i < maxSlots; i++) {
       const candidate = this.computeSlotRect(i);
-      const near = occupied.some(
-        (pos) => Math.abs(pos.x - candidate.x) < 40 && Math.abs(pos.y - candidate.y) < 40
+      const maxOverlap = openWins.reduce(
+        (acc, w) => Math.max(acc, this.computeOverlapRatio(candidate, w.rect)),
+        0
       );
-      if (!near) return candidate;
+      if (maxOverlap < 0.08) return candidate;
     }
 
-    const fallback = this.computeSlotRect(this.windows.size);
-    const offset = ((this.windows.size % 4) + 1) * 18;
-    return this.clampRect({
-      x: fallback.x + offset,
-      y: fallback.y + offset,
-      w: fallback.w,
-      h: fallback.h,
-    });
+    // 2. Otherwise pick the slot held by the oldest unpinned window (so covered window auto-closes cleanly)
+    let bestSlot = this.computeSlotRect(0);
+    let oldestTime = Infinity;
+    for (let i = 0; i < maxSlots; i++) {
+      const candidate = this.computeSlotRect(i);
+      const coveringPinned = openWins.some(
+        (w) => w.pinned && this.computeOverlapRatio(candidate, w.rect) > 0.25
+      );
+      if (coveringPinned) continue;
+
+      let slotAge = Infinity;
+      for (const w of openWins) {
+        if (!w.pinned && this.computeOverlapRatio(candidate, w.rect) > 0.25) {
+          slotAge = Math.min(slotAge, w.createdAt);
+        }
+      }
+      if (slotAge < oldestTime) {
+        oldestTime = slotAge;
+        bestSlot = candidate;
+      }
+    }
+    return bestSlot;
+  }
+
+  closeCoveredWindows(keepWin, threshold = 0.38) {
+    if (this.layoutMode === 'cascade' || !keepWin) return;
+    for (const other of this.windows.values()) {
+      if (other.id === keepWin.id || other.closing || other.pinned) continue;
+      if (this.computeOverlapRatio(keepWin.rect, other.rect) >= threshold) {
+        this.closeWindow(other.id, false);
+      }
+    }
   }
 
   clampRect(rect) {
@@ -199,6 +232,9 @@ export class WindowManager {
 
     this.windows.set(id, winRecord);
     this.focusWindow(id);
+    if (!opts.allowOverlap) {
+      this.closeCoveredWindows(winRecord, 0.35);
+    }
 
     const flashEl = el.querySelector('.win-swoop-flash');
     if (flashEl) {
@@ -289,7 +325,10 @@ export class WindowManager {
     });
 
     const end = (e) => {
-      if (drag && e.pointerId === drag.pointerId) drag = null;
+      if (drag && e.pointerId === drag.pointerId) {
+        drag = null;
+        this.closeCoveredWindows(win, 0.48);
+      }
     };
     headerEl.addEventListener('pointerup', end);
     headerEl.addEventListener('pointercancel', end);
@@ -327,7 +366,10 @@ export class WindowManager {
     });
 
     const end = (e) => {
-      if (rs && e.pointerId === rs.pointerId) rs = null;
+      if (rs && e.pointerId === rs.pointerId) {
+        rs = null;
+        this.closeCoveredWindows(win, 0.48);
+      }
     };
     resizeEl.addEventListener('pointerup', end);
     resizeEl.addEventListener('pointercancel', end);
